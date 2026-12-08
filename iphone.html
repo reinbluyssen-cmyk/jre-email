@@ -6,13 +6,53 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Handtekening</title>
 <style>
-  body{margin:0;padding:24px 16px;background:#fff;font-family:-apple-system,Helvetica,Arial,sans-serif;color:#222}
-  .uitleg{font-size:14px;line-height:1.5;color:#666;margin:0 0 28px;max-width:520px}
-  .uitleg b{color:#222}
+  body{margin:0;padding:24px 16px 40px;background:#fff;font-family:-apple-system,Helvetica,Arial,sans-serif;color:#222}
+  .stap{font-size:15px;line-height:1.5;color:#444;margin:0 0 16px;max-width:520px}
+  .knop{display:block;width:100%;max-width:520px;padding:16px;margin:8px 0 10px;border:0;border-radius:10px;background:#004225;color:#fff;font-size:17px;font-weight:600;-webkit-appearance:none}
+  .melding{min-height:22px;font-size:15px;color:#004225;font-weight:600;margin:0 0 24px}
+  .voorbeeld{border:1px dashed #CCD9D3;padding:16px;max-width:520px;margin-bottom:28px}
+  ol{padding-left:20px;max-width:520px;font-size:15px;line-height:1.6;color:#444}
 </style>
 </head>
 <body>
-<p class="uitleg"><b>Kopieer alleen wat onder deze tekst staat.</b><br>Houd je vinger op het logo → Selecteer → sleep tot en met het nummer → Kopieer.</p>
-<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;width:100%;max-width:520px"><tr><td style="border-top:1px solid #CCD9D3;padding:18px 0 0 0"><img src="https://reinbluyssen-cmyk.github.io/jre-email/jre-logo-email.png" width="177" height="28" alt="Johnson Real Estate B.V." style="display:block;border:0;width:177px;height:28px"></td></tr><tr><td style="padding:9px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:16px;color:#004225"><a href="tel:+31682808224" style="color:#004225;text-decoration:none;font-size:12px">+31 (0)6 82 80 82 24</a></td></tr></table>
+<p class="stap"><b>Stap 1.</b> Tik op de groene knop.</p>
+<button class="knop" id="kopieer" type="button">Kopieer handtekening</button>
+<p class="melding" id="melding"></p>
+
+<div class="voorbeeld" id="sig"><table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;width:100%;max-width:520px"><tr><td style="border-top:1px solid #CCD9D3;padding:18px 0 0 0"><img src="https://reinbluyssen-cmyk.github.io/jre-email/jre-logo-email.png" width="177" height="28" alt="Johnson Real Estate B.V." style="display:block;border:0;width:177px;height:28px"></td></tr><tr><td style="padding:9px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:16px;color:#004225"><a href="tel:+31682808224" style="color:#004225;text-decoration:none;font-size:12px">+31 (0)6 82 80 82 24</a></td></tr></table></div>
+
+<p class="stap"><b>Stap 2.</b> Plakken in de iPhone:</p>
+<ol>
+  <li>Open <b>Instellingen → Apps → Mail → Handtekening</b></li>
+  <li>Kies <b>Per account</b> en wis de oude tekst bij johnsonrealestate.nl</li>
+  <li>Houd je vinger in het vak → <b>Plak</b></li>
+  <li>Ziet het er plat uit of is het nummer groot? <b>Schud de iPhone</b> → <b>Herstel</b></li>
+</ol>
+
+<script>
+(function(){
+  var btn=document.getElementById('kopieer'), msg=document.getElementById('melding'), sig=document.getElementById('sig');
+  var html=sig.innerHTML, plain='Johnson Real Estate B.V.\n+31 (0)6 82 80 82 24';
+  function ok(){ msg.textContent='✓ Gekopieerd. Ga nu naar stap 2.'; }
+  function viaSelectie(){
+    var r=document.createRange(); r.selectNodeContents(sig);
+    var s=window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    var gelukt=false; try{ gelukt=document.execCommand('copy'); }catch(e){}
+    s.removeAllRanges();
+    if(gelukt){ ok(); } else { msg.textContent='Kopiëren lukte niet. Probeer het nog een keer.'; }
+  }
+  btn.addEventListener('click', function(){
+    try{
+      if(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write){
+        var item=new ClipboardItem({
+          'text/html': new Blob([html],{type:'text/html'}),
+          'text/plain': new Blob([plain],{type:'text/plain'})
+        });
+        navigator.clipboard.write([item]).then(ok, viaSelectie);
+      } else { viaSelectie(); }
+    }catch(e){ viaSelectie(); }
+  });
+})();
+</script>
 </body>
 </html>
